@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* Design tokens. Change these to re-skin the review screen. */
+:root {
+  /* Move classification */
+  --c-brilliant: #1baca6;
+  --c-great: #5c8bb0;
+  --c-best: #96bc4b;
+  --c-excellent: #7da83c;
+  --c-good: #7f9a63;
+  --c-book: #96bc4b;
+  --c-inaccuracy: #f7c631;
+  --c-mistake: #e58f2a;
+  --c-miss: #e66a4c;
+  --c-blunder: #ca3431;
+
+  /* Arrows */
+  --arrow-best: #6fae2f;
+  --arrow-pv: #2f8fd8;
+  --arrow-user: #ef9421;
+  --arrow-threat: #d23b37;
+
+  /* Board */
+  --sq-light: #ebecd0;
+  --sq-dark: #739552;
+  --sq-select: #f5f682;
+
+  --eval-white: #f4f3f0;
+  --eval-black: #403d39;
+
+  --piece-ms: 160ms;
+
+  color-scheme: dark;
+  --bg: #211f1c;
+  --surface: #2b2926;
+  --raised: #393632;
+  --hover: #47433e;
+  --line: #47433d;
+  --ink: #f5f3ef;
+  --ink-2: #c3beb6;
+  --ink-3: #a09a91;
+  --cta: #54852f;
+  --cta-hover: #60953a;
+  --cta-edge: #3b6120;
+  --graph-bg: #57534d;
+  --graph-black: #1a1816;
+  --graph-axis: #a7a198;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eceae6;
+  --surface: #ffffff;
+  --raised: #f0eeea;
+  --hover: #e3e0da;
+  --line: #d8d4cc;
+  --ink: #26231f;
+  --ink-2: #57524a;
+  --ink-3: #6d675e;
+  --graph-bg: #b3aea6;
+  --graph-black: #35322e;
+  --graph-axis: #6d675e;
+}
+
+@theme inline {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #6db3ee;
+    outline-offset: 2px;
+  }
+}
+
+/* The board is the largest square that fits beside the panel and between the
+   player strips; on small screens it spans the width instead. */
+.review {
+  --bar: 28px;
+  --board: calc(100vw - var(--bar) - 1.5rem);
+}
+@media (min-width: 640px) {
+  .review {
+    --board: min(100vw - var(--bar) - 2.5rem, 70dvh);
+  }
+}
+@media (min-width: 1024px) {
+  .review {
+    --bar: 32px;
+    --panel: clamp(380px, 30vw, 440px);
+    --board: min(100dvh - 9.5rem, 100vw - var(--panel) - var(--bar) - 5rem);
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hover) transparent;
+}
+
+.piece {
+  transition: transform var(--piece-ms) ease-out;
+  will-change: transform;
+}
+
+@keyframes pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+}
+.badge-pop {
+  animation: pop 160ms ease-out both;
+  animation-delay: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
