@@ -32,9 +32,10 @@ interface Props {
   theme: "dark" | "light";
   onToggleTheme: () => void;
   onClose?: () => void;
+  onImport?: () => void;
 }
 
-export function ReviewPanel({ c, theme, onToggleTheme, onClose }: Props) {
+export function ReviewPanel({ c, theme, onToggleTheme, onClose, onImport }: Props) {
   const { review, mode, tab, ply } = c;
   const back = () => {
     if (mode.kind !== "game") c.exitMode();
@@ -63,6 +64,7 @@ export function ReviewPanel({ c, theme, onToggleTheme, onClose }: Props) {
         <HeaderButton icon="back" label="Back" onClick={back} disabled={mode.kind === "game" && tab === "report" && ply === 0} />
         <h1 className="flex-1 text-base font-bold">Game Review</h1>
         {status}
+        {onImport && <HeaderButton icon="import" label="Import PGN" onClick={onImport} />}
         <HeaderButton icon={theme === "dark" ? "sun" : "moon"} label={`Use ${theme === "dark" ? "light" : "dark"} theme`} onClick={onToggleTheme} />
         {onClose && <HeaderButton icon="close" label="Close review" onClick={onClose} />}
         {!review && !c.error && (
@@ -76,7 +78,7 @@ export function ReviewPanel({ c, theme, onToggleTheme, onClose }: Props) {
         )}
       </header>
 
-      <CoachCard c={c} />
+      <CoachCard c={c} onImport={onImport} />
 
       <div className="shrink-0 px-1.5 pt-3">
         {review ? (

@@ -1,7 +1,7 @@
 import type { Color } from "chess.js";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { analyzeGame, buildFrames } from "@/lib/review/buildReview";
-import { winPercent } from "@/lib/review/score";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { analyzeGame, buildFrames, evaluatePosition, scoreOf } from "@/lib/review/buildReview";
+import { moveLoss, THRESHOLDS } from "@/lib/review/classify";
 import { playLine, playUci } from "@/lib/review/timeline";
 import type { AnalysisEngine, Classification, Frame, GameRecord, GameReview, Score } from "@/lib/review/types";
 import { useMoveSound } from "./useMoveSound";
@@ -10,16 +10,20 @@ export type Mode =
   | { kind: "game" }
   /** Stepping through the engine line that starts instead of the played move. */
   | { kind: "line"; step: number }
-  | { kind: "retry"; attempt: Frame | null; verdict: "best" | "good" | "wrong" | null; hint: boolean };
+  | { kind: "retry"; attempt: Frame | null; verdict: "best" | "good" | "wrong" | "checking" | null; hint: boolean };
 
 export type Tab = "report" | "moves";
 const GAME: Mode = { kind: "game" };
 const FRESH_RETRY: Mode = { kind: "retry", attempt: null, verdict: null, hint: false };
 const AUTOPLAY_MS = 1100;
-/** Win-probability gap within which the runner-up also counts as a solution. */
-const ALSO_GOOD = 2;
 
-export function useGameReview(game: GameRecord, engine: AnalysisEngine) {
+interface Options {
+  /** Side shown at the bottom of the board. */
+  side?: Color;
+  onReviewed?: (review: GameReview) => void;
+}
+
+export function useGameReview(game: GameRecord, engine: AnalysisEngine, { side = "w", onReviewed }: Options = {}) {
   const frames = useMemo(() => buildFrames(game), [game]);
   const [review, setReview] = useState<GameReview | null>(null);
   const [progress, setProgress] = useState(0);
@@ -31,11 +35,13 @@ export function useGameReview(game: GameRecord, engine: AnalysisEngine) {
   const [mode, setMode] = useState<Mode>(GAME);
   const [tab, setTab] = useState<Tab>("report");
   const [playing, setPlaying] = useState(false);
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(side === "b");
   const [sound, setSound] = useState(true);
   const [arrows, setArrows] = useState(true);
   const [threats, setThreats] = useState(false);
   const playSound = useMoveSound(sound);
+  const checking = useRef<AbortController | null>(null);
+  useEffect(() => () => checking.current?.abort(), []);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -51,6 +57,10 @@ export function useGameReview(game: GameRecord, engine: AnalysisEngine) {
     );
     return () => abort.abort();
   }, [game, frames, engine, run]);
+
+  useEffect(() => {
+    if (review) onReviewed?.(review);
+  }, [review, onReviewed]);
 
   const last = frames.length - 1;
   const moveReview = ply > 0 ? review?.moves[ply - 1] : undefined;
@@ -127,13 +137,23 @@ export function useGameReview(game: GameRecord, engine: AnalysisEngine) {
     (uci: string) => {
       const attempt = playUci(frames[ply - 1], uci);
       if (!attempt?.move || !review) return;
-      const [first, second] = review.evals[ply - 1].lines;
-      const close = second && Math.abs(winPercent(first.score) - winPercent(second.score)) < ALSO_GOOD;
-      const verdict = uci === first.pv[0] ? "best" : close && uci === second.pv[0] ? "good" : "wrong";
-      setMode({ kind: "retry", attempt, verdict, hint: false });
-      playSound(attempt.move);
+      const { move, fen } = attempt;
+      playSound(move);
+      const isBest = uci === review.evals[ply - 1].lines[0].pv[0];
+      const pending: Mode = { kind: "retry", attempt, verdict: isBest ? "best" : "checking", hint: false };
+      setMode(pending);
+      if (isBest) return;
+      const settle = (verdict: "good" | "wrong") =>
+        // Ignore the answer when the user has moved on in the meantime.
+        setMode((current) => (current === pending ? { ...pending, verdict } : current));
+      checking.current?.abort();
+      checking.current = new AbortController();
+      evaluatePosition(engine, fen, checking.current.signal).then(
+        (after) => settle(moveLoss(move, review.scores[ply - 1], scoreOf(fen, after)) < THRESHOLDS.excellent ? "good" : "wrong"),
+        () => settle("wrong"),
+      );
     },
-    [frames, ply, review, playSound],
+    [frames, ply, review, engine, playSound],
   );
 
   /** Jumps to the next move of that kind after the current one, wrapping around. */
@@ -156,6 +176,7 @@ export function useGameReview(game: GameRecord, engine: AnalysisEngine) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest("input, textarea, select, [contenteditable]")) return;
       // Space must keep activating a focused button.

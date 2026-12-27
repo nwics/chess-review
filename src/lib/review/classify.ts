@@ -52,12 +52,14 @@ export function classifyMove(input: Input): Classification {
   if (before.lines[0]?.pv[0] === move.uci) {
     const runnerUp = before.lines[1];
     if (!runnerUp) return "best"; // forced
+    const sacrifice = isSacrifice(input.fenAfter, move);
     const gap = forMover(before.lines[0].score) - forMover(runnerUp.score);
-    const recapture = previous?.move.captured && previous.move.to === move.to;
-    if (gap >= THRESHOLDS.inaccuracy && forMover(scoreAfter) >= 50 && isSacrifice(input.fenAfter, move)) {
+    if (gap >= THRESHOLDS.inaccuracy && forMover(scoreAfter) >= 50 && sacrifice) {
       return "brilliant";
     }
-    if (gap >= ONLY_MOVE_GAP && !recapture) return "great";
+    // Getting out of check or simply taking material is not hard to find.
+    const obvious = previous?.move.check || (move.captured && !sacrifice);
+    if (gap >= ONLY_MOVE_GAP && !obvious) return "great";
     return "best";
   }
 

@@ -1,7 +1,7 @@
 import type { ReviewController } from "@/hooks/useGameReview";
 import { isImprovable } from "@/lib/review/coach";
 import { formatScore } from "@/lib/review/score";
-import type { Classification } from "@/lib/review/types";
+import type { Classification, GameReview } from "@/lib/review/types";
 import { Button } from "./Button";
 import { CoachAvatar, type Mood } from "./CoachAvatar";
 import { ClassIcon } from "./icons";
@@ -13,17 +13,22 @@ interface Content {
   mood: Mood;
 }
 
+function introFor({ game, summary, moves }: GameReview) {
+  const title =
+    game.result === "1-0" ? `${game.white.name} won` : game.result === "0-1" ? `${game.black.name} won` : game.result === "1/2-1/2" ? "This game was a draw" : "Your game is ready";
+  const errors = moves.filter((m) => ["mistake", "miss", "blunder"].includes(m.classification)).length;
+  const accuracy = `White played with ${summary.w.accuracy.toFixed(1)}% accuracy and Black with ${summary.b.accuracy.toFixed(1)}%.`;
+  const turning =
+    errors === 0 ? "Neither side made a serious error." : errors === 1 ? "There is one key moment to look at." : `There are ${errors} key moments to look at.`;
+  return { title, body: `${game.opening}. ${accuracy} ${turning}` };
+}
+
 function content(c: ReviewController): Content {
   const { review, moveReview, mode, game } = c;
   if (c.error) return { title: "Analysis stopped", body: `${c.error}. You can still replay the game.`, mood: "worried" };
   if (!review) return { title: "Looking at your game", body: "I'm checking every position. You can already step through the moves while I work.", mood: "neutral" };
   if (!moveReview) {
-    const best = review.moves.filter((m) => m.classification === "brilliant").length;
-    return {
-      title: `${game.white.name} wins the Opera Game`,
-      body: `${game.event}, ${game.opening}. White played ${best} brilliant moves and finished with a queen sacrifice. Let's see how it happened.`,
-      mood: "happy",
-    };
+    return { ...(game.intro ?? introFor(review)), mood: "happy" };
   }
   if (mode.kind === "line") {
     return {
@@ -38,6 +43,7 @@ function content(c: ReviewController): Content {
     const played = mode.attempt?.move?.san;
     if (mode.verdict === "best") return { icon: "best", title: `${played} is the best move`, body: `Well found. That is the engine's first choice, instead of ${moveReview.move.san} in the game.`, mood: "happy" };
     if (mode.verdict === "good") return { icon: "excellent", title: `${played} works too`, body: `That is nearly as strong as the engine's first choice, ${moveReview.bestSan}.`, mood: "happy" };
+    if (mode.verdict === "checking") return { title: `Checking ${played}`, body: "Let me see how good that is.", mood: "neutral" };
     if (mode.verdict === "wrong") return { icon: "miss", title: `${played} isn't it`, body: "There is something stronger in this position. Take another look, or ask for a hint.", mood: "worried" };
     return { title: `Find a better move for ${side}`, body: `${moveReview.move.san} was played here. Click or drag a piece to try something else.`, mood: "neutral" };
   }
@@ -45,7 +51,7 @@ function content(c: ReviewController): Content {
   return { icon: moveReview.classification, title: moveReview.headline, body: moveReview.comment, mood };
 }
 
-export function CoachCard({ c }: { c: ReviewController }) {
+export function CoachCard({ c, onImport }: { c: ReviewController; onImport?: () => void }) {
   const { mode, moveReview, review } = c;
   const { icon, title, body, mood } = content(c);
   const improvable = moveReview && moveReview.move.uci !== moveReview.bestUci && isImprovable(moveReview.classification);
@@ -93,6 +99,8 @@ export function CoachCard({ c }: { c: ReviewController }) {
           <Button primary disabled>Analyzing…</Button>
         ) : mode.kind === "line" ? (
           <Button primary onClick={c.exitMode}>Back to Game</Button>
+        ) : mode.kind === "retry" && mode.verdict === "checking" ? (
+          <Button onClick={c.exitMode}>Cancel</Button>
         ) : mode.kind === "retry" ? (
           mode.verdict === "best" || mode.verdict === "good" ? (
             <>
@@ -111,7 +119,10 @@ export function CoachCard({ c }: { c: ReviewController }) {
             </>
           )
         ) : !moveReview ? (
-          <Button primary onClick={startReview}>Start Review</Button>
+          <>
+            {onImport && <Button onClick={onImport}>Import PGN</Button>}
+            <Button primary onClick={startReview}>Start Review</Button>
+          </>
         ) : (
           <>
             {improvable && (

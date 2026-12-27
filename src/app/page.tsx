@@ -1,5 +1,5 @@
-import { GameReviewDemo } from "@/components/review/GameReviewDemo";
+import { GameReviewApp } from "@/components/review/GameReviewApp";
 
 export default function Page() {
-  return <GameReviewDemo />;
+  return <GameReviewApp />;
 }

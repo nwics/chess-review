@@ -10,6 +10,10 @@ export const operaGame: GameRecord = {
   opening: "Philidor Defense",
   bookPlies: 5,
   pgn: "1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 10. Nxb5 cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6 15. Bxd7+ Nxd7 16. Qb8+ Nxb8 17. Rd8# 1-0",
+  intro: {
+    title: "Paul Morphy wins the Opera Game",
+    body: "Paris Opera, 1858, Philidor Defense. White played 3 brilliant moves and finished with a queen sacrifice. Let's see how it happened.",
+  },
   notes: {
     6: "The pin looks active, but it does nothing for the e5 pawn. White can take on e5 and force Black to give up the bishop. Developing with Nf6 was calmer.",
     8: "Black trades to avoid dropping a pawn, but hands White the bishop pair and an active queen. The engine prefers Nc6, giving up the pawn for quick development.",

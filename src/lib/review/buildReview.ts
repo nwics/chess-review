@@ -24,7 +24,7 @@ export function buildFrames(game: GameRecord): Frame[] {
   return [start, ...playLine(start, ucis)];
 }
 
-function scoreOf(fen: string, evaluation: PositionEval): Score {
+export function scoreOf(fen: string, evaluation: PositionEval): Score {
   if (evaluation.lines[0]) return evaluation.lines[0].score;
   const chess = new Chess(fen);
   return { kind: "over", winner: chess.isCheckmate() ? (chess.turn() === "w" ? "b" : "w") : null };
@@ -74,19 +74,32 @@ export function buildReview(game: GameRecord, frames: Frame[], evals: PositionEv
   return { game, frames, evals, scores, moves, summary: { w: summarize(moves, "w"), b: summarize(moves, "b") } };
 }
 
+/** Skips the engine when there is no legal move left. */
+export async function evaluatePosition(engine: AnalysisEngine, fen: string, signal?: AbortSignal): Promise<PositionEval> {
+  if (!new Chess(fen).moves().length) return { lines: [] };
+  const evaluation = await engine.evaluate(fen, signal);
+  if (!evaluation.lines[0]?.pv[0]) throw new Error("The engine returned no move for a position");
+  return evaluation;
+}
+
 export async function analyzeGame(
   game: GameRecord,
   frames: Frame[],
   engine: AnalysisEngine,
   options: { onProgress?: (done: number, total: number) => void; signal?: AbortSignal } = {},
 ): Promise<GameReview> {
-  const evals: PositionEval[] = [];
-  for (const frame of frames) {
-    options.signal?.throwIfAborted();
-    const over = new Chess(frame.fen).isGameOver();
-    evals.push(over ? { lines: [] } : await engine.evaluate(frame.fen, options.signal));
-    options.onProgress?.(evals.length, frames.length);
-  }
+  const evals = new Array<PositionEval>(frames.length);
+  let next = 0;
+  let done = 0;
+  const work = async () => {
+    while (next < frames.length) {
+      options.signal?.throwIfAborted();
+      const index = next++;
+      evals[index] = await evaluatePosition(engine, frames[index].fen, options.signal);
+      options.onProgress?.(++done, frames.length);
+    }
+  };
+  await Promise.all(Array.from({ length: engine.concurrency ?? 1 }, work));
   options.signal?.throwIfAborted();
   return buildReview(game, frames, evals);
 }

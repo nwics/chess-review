@@ -22,14 +22,17 @@ export interface PositionEval {
   threat?: string;
 }
 
-/** The only thing the UI needs from an engine. See README for a Stockfish sketch. */
+/** The only thing the UI needs from an engine. */
 export interface AnalysisEngine {
   name: string;
+  /** How many positions may be evaluated at the same time. Default 1. */
+  concurrency?: number;
   evaluate(fen: string, signal?: AbortSignal): Promise<PositionEval>;
 }
 
 export interface Player {
   name: string;
+  rating?: number;
 }
 
 export interface GameRecord {
@@ -43,6 +46,8 @@ export interface GameRecord {
   pgn: string;
   /** Hand-written coach comments by ply; other moves get a generated one. */
   notes?: Record<number, string>;
+  /** Coach message shown before the first move; generated when absent. */
+  intro?: { title: string; body: string };
 }
 
 export const CLASSIFICATIONS = [

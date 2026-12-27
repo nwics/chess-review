@@ -28,31 +28,26 @@ npm run build
 - `src/data/`: partai contoh dan rekaman analisis Stockfish
 - `src/app/globals.css`: design token (warna klasifikasi, panah, papan, tema)
 
-## Menghubungkan Stockfish
+## Import partai
 
-UI hanya mengenal satu antarmuka, `AnalysisEngine` di `src/lib/review/types.ts`:
+Klik **Import PGN**, tempel PGN (atau pilih/seret file `.pgn`), pilih sisi Anda, lalu **Analyze Game**.
+File berisi banyak partai didukung. Partai harus dimulai dari posisi awal standar (bukan Chess960).
+Semua analisis berjalan di browser; partai tidak dikirim ke server. Partai terakhir disimpan di `localStorage`.
 
-```ts
-interface AnalysisEngine {
-  name: string;
-  evaluate(fen: string, signal?: AbortSignal): Promise<PositionEval>;
-}
-```
+## Engine
 
-Buat implementasi yang mengirim perintah UCI ke Web Worker, lalu berikan ke
-`<GameReview game={...} engine={...} />` sebagai pengganti `createMockEngine`.
-Hal yang perlu diperhatikan:
+UI hanya mengenal antarmuka `AnalysisEngine` di `src/lib/review/types.ts`. Ada dua implementasi:
 
-- Pakai `MultiPV 2`. Baris kedua dibutuhkan untuk mengenali langkah Great dan Brilliant.
-- UCI memberi skor dari sudut pandang pihak yang jalan. Balik tandanya saat giliran Hitam, karena semua `Score` memakai sudut pandang Putih.
-- `threat` opsional: evaluasi FEN yang sama dengan giliran ditukar (jangan lakukan saat raja sedang diskak), lalu ambil langkah pertamanya.
-- Buat objek engine di luar komponen atau dengan `useMemo`. Engine baru berarti analisis diulang.
+- `stockfishEngine.ts`: Stockfish 19 lite (WASM) di beberapa Web Worker. Kedalaman dan batas waktu diatur lewat argumen `createStockfishEngine`.
+- `recordedEngine.ts`: memutar ulang analisis tersimpan, untuk partai contoh dan partai yang dimuat ulang.
 
 ## Catatan perhitungan
 
 - Akurasi per langkah dan peluang menang memakai rumus publik Lichess. Batas klasifikasi ada di `THRESHOLDS` (`classify.ts`). Hasilnya tidak akan identik dengan Chess.com, yang rumusnya tidak dipublikasikan.
 - "Game rating" hanya perkiraan kasar dari akurasi.
 
-## Kredit
+## Kredit dan lisensi
 
-Gambar bidak: Colin M.L. Burnett (Cburnett), CC BY-SA 3.0.
+- Stockfish.js 19 (`public/stockfish/`): GPL-3.0, sumber di https://github.com/nmrugg/stockfish.js. Pertahankan `Copying.txt` saat mendistribusikan aplikasi.
+- Nama pembukaan (`src/data/openings.json`): lichess-org/chess-openings, CC0.
+- Gambar bidak: Colin M.L. Burnett (Cburnett), CC BY-SA 3.0.

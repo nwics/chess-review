@@ -1,8 +1,9 @@
 "use client";
 
+import type { Color } from "chess.js";
 import { useState } from "react";
 import { useGameReview, type ReviewController } from "@/hooks/useGameReview";
-import type { AnalysisEngine, GameRecord } from "@/lib/review/types";
+import type { AnalysisEngine, GameRecord, GameReview as Review } from "@/lib/review/types";
 import { Board, type ArrowKind, type BoardArrow } from "./Board";
 import { EvalBar } from "./EvalBar";
 import { PlayerStrip } from "./PlayerStrip";
@@ -48,12 +49,18 @@ interface Props {
   /** Must keep its identity between renders; a new engine restarts the analysis. */
   engine: AnalysisEngine;
   coordinates?: boolean;
+  /** Side shown at the bottom when the review opens. */
+  side?: Color;
   onClose?: () => void;
+  onImport?: () => void;
+  onReviewed?: (review: Review) => void;
 }
 
-export function GameReview({ game, engine, coordinates, onClose }: Props) {
-  const c = useGameReview(game, engine);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+export function GameReview({ game, engine, coordinates, side, onClose, onImport, onReviewed }: Props) {
+  const c = useGameReview(game, engine, { side, onReviewed });
+  const [theme, setTheme] = useState<"dark" | "light">(() =>
+    typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark",
+  );
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
@@ -67,7 +74,7 @@ export function GameReview({ game, engine, coordinates, onClose }: Props) {
 
   let classification = mode.kind === "game" ? c.review?.moves[c.shownPly - 1]?.classification : undefined;
   if (mode.kind === "line" && mode.step === 0) classification = "best";
-  if (mode.kind === "retry" && mode.verdict) classification = ({ best: "best", good: "excellent", wrong: "miss" } as const)[mode.verdict];
+  if (mode.kind === "retry" && mode.verdict && mode.verdict !== "checking") classification = ({ best: "best", good: "excellent", wrong: "miss" } as const)[mode.verdict];
   const trying = mode.kind === "retry" && !mode.verdict;
 
   return (
@@ -102,7 +109,7 @@ export function GameReview({ game, engine, coordinates, onClose }: Props) {
           </ul>
         </div>
       </div>
-      <ReviewPanel c={c} theme={theme} onToggleTheme={toggleTheme} onClose={onClose} />
+      <ReviewPanel c={c} theme={theme} onToggleTheme={toggleTheme} onClose={onClose} onImport={onImport} />
     </main>
   );
 }

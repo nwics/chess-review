@@ -17,6 +17,7 @@ export function PlayerStrip({ game, frame, color }: { game: GameRecord; frame: F
       <div className="min-w-0 leading-tight">
         <p className="flex items-center gap-1.5 text-sm font-semibold">
           <span className="truncate">{player.name}</span>
+          {player.rating && <span className="font-normal text-ink-2">({player.rating})</span>}
           {toMove && <span className="size-1.5 shrink-0 rounded-full bg-(--c-best)" title="To move" />}
         </p>
         <div className="flex h-4 items-center" aria-label={`${pieces.length} pieces captured${lead ? `, ahead by ${lead}` : ""}`} role="img">
