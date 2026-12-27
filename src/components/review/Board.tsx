@@ -1,5 +1,6 @@
 import { Chess, type Square } from "chess.js";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { asset } from "@/lib/asset";
 import type { Classification, Frame } from "@/lib/review/types";
 import { classColor, ClassIcon } from "./icons";
 
@@ -165,7 +166,7 @@ export function Board({ frame, flipped, arrows, classification, coordinates = tr
         return (
           <img
             key={p.id}
-            src={`/pieces/${p.color}${p.type.toUpperCase()}.svg`}
+            src={asset(`/pieces/${p.color}${p.type.toUpperCase()}.svg`)}
             alt=""
             draggable={false}
             data-square={p.square}

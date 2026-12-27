@@ -1,4 +1,5 @@
 import type { Color } from "chess.js";
+import { asset } from "@/lib/asset";
 import { capturedBy } from "@/lib/review/timeline";
 import type { Frame, GameRecord } from "@/lib/review/types";
 
@@ -12,7 +13,7 @@ export function PlayerStrip({ game, frame, color }: { game: GameRecord; frame: F
       <span
         className={`grid size-8 shrink-0 place-items-center rounded ${color === "w" ? "bg-[#f4f3f0]" : "bg-[#5a554e]"}`}
       >
-        <img src={`/pieces/${color}K.svg`} alt={color === "w" ? "White" : "Black"} className="size-6" />
+        <img src={asset(`/pieces/${color}K.svg`)} alt={color === "w" ? "White" : "Black"} className="size-6" />
       </span>
       <div className="min-w-0 leading-tight">
         <p className="flex items-center gap-1.5 text-sm font-semibold">
@@ -24,7 +25,7 @@ export function PlayerStrip({ game, frame, color }: { game: GameRecord; frame: F
           {pieces.map((t, i) => (
             <img
               key={i}
-              src={`/pieces/${enemy}${t.toUpperCase()}.svg`}
+              src={asset(`/pieces/${enemy}${t.toUpperCase()}.svg`)}
               alt=""
               className={`size-4 ${i && pieces[i - 1] === t ? "-ml-2" : "-ml-0.5"} ${enemy === "b" ? "rounded-full in-data-[theme=dark]:brightness-0 in-data-[theme=dark]:invert-[.62]" : ""}`}
             />

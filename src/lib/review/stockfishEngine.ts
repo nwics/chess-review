@@ -1,7 +1,8 @@
 import { Chess } from "chess.js";
+import { asset } from "@/lib/asset";
 import type { AnalysisEngine, EngineLine, PositionEval, Score } from "./types";
 
-const SCRIPT = "/stockfish/stockfish-19-lite-single.js";
+const SCRIPT = asset("/stockfish/stockfish-19-lite-single.js");
 const START_TIMEOUT_MS = 20_000;
 const IDLE_MS = 15_000;
 const PV_LENGTH = 8;

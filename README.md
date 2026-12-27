@@ -7,7 +7,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm test           # logika skor, klasifikasi, timeline
 npm run typecheck
-npm run build
+npm run build      # situs statis di out/
 ```
 
 ## Pintasan
@@ -27,6 +27,13 @@ npm run build
 - `src/components/review/`: komponen tampilan; pintu masuknya `GameReview.tsx`
 - `src/data/`: partai contoh dan rekaman analisis Stockfish
 - `src/app/globals.css`: design token (warna klasifikasi, panah, papan, tema)
+
+## Publikasi ke GitHub Pages
+
+Sekali saja: di repo GitHub, buka **Settings > Pages**, lalu pilih **Source: GitHub Actions**.
+Setelah itu setiap push ke `main` menjalankan tes, build, dan publikasi lewat `.github/workflows/pages.yml`.
+
+File di `public/` harus dipanggil lewat `asset("/...")` dari `src/lib/asset.ts`, karena situs berada di subfolder nama repo.
 
 ## Import partai
 
