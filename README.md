@@ -1,6 +1,6 @@
-# BestWay: Game Review
+# BestWay
 
-Layar review catur dengan Next.js, TypeScript, dan Tailwind CSS.
+Review partai catur (`/`) dan latihan opening, middlegame, endgame (`/learn`), dengan Next.js, TypeScript, dan Tailwind CSS.
 
 ```bash
 npm install
@@ -25,8 +25,19 @@ npm run build      # situs statis di out/
 - `src/lib/review/`: logika murni tanpa React (tipe, skor, klasifikasi, timeline, komentar pelatih)
 - `src/hooks/useGameReview.ts`: seluruh state dan aksi layar review
 - `src/components/review/`: komponen tampilan; pintu masuknya `GameReview.tsx`
-- `src/data/`: partai contoh dan rekaman analisis Stockfish
+- `src/lib/learn/`, `src/hooks/useLesson.ts`, `src/components/learn/`: fitur latihan
+- `src/data/`: materi latihan, partai contoh dan rekaman analisis Stockfish
 - `src/app/globals.css`: design token (warna klasifikasi, panah, papan, tema)
+
+## Latihan (Learn)
+
+Semua materi ada di `src/data/lessons.ts`; menambah lesson cukup di file itu. Ada dua jenis latihan:
+
+- `line`: urutan langkah tetap dalam notasi SAN, dipakai untuk opening dan puzzle. Langkah lawan dimainkan otomatis.
+- `play`: dimainkan melawan Stockfish sampai `mate`, `promote`, atau `draw`. Langkah yang menghilangkan hasil itu bisa ditarik kembali.
+
+`npm test` memeriksa bahwa semua langkah legal, tetapi tidak menilai apakah solusinya yang terbaik. Cek puzzle baru dengan engine.
+Progres disimpan di `localStorage`.
 
 ## Publikasi ke GitHub Pages
 

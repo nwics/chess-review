@@ -1,26 +1,12 @@
 import type { ReactNode } from "react";
+import { AppNav } from "@/components/AppNav";
 import type { ReviewController, Tab } from "@/hooks/useGameReview";
 import { CoachCard } from "./CoachCard";
 import { ControlBar } from "./ControlBar";
 import { EvalGraph } from "./EvalGraph";
-import { Icon, type IconName } from "./icons";
+import { HeaderButton, ThemeButton } from "./HeaderButton";
 import { MoveList } from "./MoveList";
 import { ClassificationBreakdown, SummaryMatrix } from "./ReportTab";
-
-function HeaderButton({ icon, label, onClick, disabled }: { icon: IconName; label: string; onClick: () => void; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      disabled={disabled}
-      className="grid size-9 place-items-center rounded-md text-ink-2 transition-colors enabled:hover:bg-raised enabled:hover:text-ink disabled:opacity-30"
-    >
-      <Icon name={icon} />
-    </button>
-  );
-}
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "report", label: "Report" },
@@ -29,13 +15,11 @@ const TABS: { id: Tab; label: string }[] = [
 
 interface Props {
   c: ReviewController;
-  theme: "dark" | "light";
-  onToggleTheme: () => void;
   onClose?: () => void;
   onImport?: () => void;
 }
 
-export function ReviewPanel({ c, theme, onToggleTheme, onClose, onImport }: Props) {
+export function ReviewPanel({ c, onClose, onImport }: Props) {
   const { review, mode, tab, ply } = c;
   const back = () => {
     if (mode.kind !== "game") c.exitMode();
@@ -62,10 +46,11 @@ export function ReviewPanel({ c, theme, onToggleTheme, onClose, onImport }: Prop
     >
       <header className="relative flex h-13 shrink-0 items-center gap-1 border-b border-line px-2">
         <HeaderButton icon="back" label="Back" onClick={back} disabled={mode.kind === "game" && tab === "report" && ply === 0} />
-        <h1 className="flex-1 text-base font-bold">Game Review</h1>
+        <h1 className="sr-only">Game Review</h1>
+        <AppNav current="review" />
         {status}
         {onImport && <HeaderButton icon="import" label="Import PGN" onClick={onImport} />}
-        <HeaderButton icon={theme === "dark" ? "sun" : "moon"} label={`Use ${theme === "dark" ? "light" : "dark"} theme`} onClick={onToggleTheme} />
+        <ThemeButton />
         {onClose && <HeaderButton icon="close" label="Close review" onClick={onClose} />}
         {!review && !c.error && (
           <div

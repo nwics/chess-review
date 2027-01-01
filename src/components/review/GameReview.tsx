@@ -1,7 +1,6 @@
 "use client";
 
 import type { Color } from "chess.js";
-import { useState } from "react";
 import { useGameReview, type ReviewController } from "@/hooks/useGameReview";
 import type { AnalysisEngine, GameRecord, GameReview as Review } from "@/lib/review/types";
 import { Board, type ArrowKind, type BoardArrow } from "./Board";
@@ -58,15 +57,6 @@ interface Props {
 
 export function GameReview({ game, engine, coordinates, side, onClose, onImport, onReviewed }: Props) {
   const c = useGameReview(game, engine, { side, onReviewed });
-  const [theme, setTheme] = useState<"dark" | "light">(() =>
-    typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark",
-  );
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    setTheme(next);
-  };
-
   const { mode, frame, flipped } = c;
   const arrows = boardArrows(c);
   const top = flipped ? "w" : "b";
@@ -109,7 +99,7 @@ export function GameReview({ game, engine, coordinates, side, onClose, onImport,
           </ul>
         </div>
       </div>
-      <ReviewPanel c={c} theme={theme} onToggleTheme={toggleTheme} onClose={onClose} onImport={onImport} />
+      <ReviewPanel c={c} onClose={onClose} onImport={onImport} />
     </main>
   );
 }

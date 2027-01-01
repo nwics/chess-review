@@ -39,7 +39,7 @@ function Arrow({ arrow, flipped }: { arrow: BoardArrow; flipped: boolean }) {
   const tail = `${start.x + first.x * 0.3},${start.y + first.y * 0.3}`;
   const color = `var(--arrow-${arrow.kind})`;
   return (
-    <g opacity={0.82} data-arrow={arrow.kind}>
+    <g opacity={0.82} data-arrow={arrow.kind} data-uci={arrow.uci}>
       <polyline
         points={[tail, ...(knight ? [`${corner.x},${corner.y}`] : []), at(0.34)].join(" ")}
         fill="none"

@@ -3,8 +3,8 @@ import { isImprovable } from "@/lib/review/coach";
 import { formatScore } from "@/lib/review/score";
 import type { Classification, GameReview } from "@/lib/review/types";
 import { Button } from "./Button";
-import { CoachAvatar, type Mood } from "./CoachAvatar";
-import { ClassIcon } from "./icons";
+import type { Mood } from "./CoachAvatar";
+import { CoachBubble } from "./CoachBubble";
 
 interface Content {
   icon?: Classification;
@@ -62,35 +62,23 @@ export function CoachCard({ c, onImport }: { c: ReviewController; onImport?: () 
 
   return (
     <section aria-label="Coach" className="px-3 pt-3">
-      <div className="flex items-start gap-3">
-        <CoachAvatar mood={mood} />
-        <div className="relative min-h-[7.5rem] min-w-0 flex-1 rounded-lg bg-[#f6f4f0] px-3 py-2.5 text-[#26231f]" aria-live="polite">
-          <span aria-hidden className="absolute top-5 -left-1.5 size-3 rotate-45 bg-[#f6f4f0]" />
-          <div className="flex items-center gap-1.5">
-            {icon && <ClassIcon type={icon} size={20} />}
-            <h2 className="min-w-0 flex-1 text-[15px] leading-tight font-bold">{title}</h2>
-            {review && moveReview && (
-              <span className="rounded bg-[#35322e] px-1.5 py-0.5 text-xs font-bold text-white tabular-nums">{formatScore(c.score)}</span>
-            )}
+      <CoachBubble mood={mood} icon={icon} title={title} body={body} badge={review && moveReview ? formatScore(c.score) : undefined}>
+        {mode.kind === "line" && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {c.line.map((f, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-current={i === mode.step ? "step" : undefined}
+                onClick={() => c.showLine(i)}
+                className={`rounded px-1.5 py-0.5 text-xs font-semibold ${i === mode.step ? "bg-[#35322e] text-white" : "bg-black/8 hover:bg-black/15"}`}
+              >
+                {f.move!.san}
+              </button>
+            ))}
           </div>
-          <p className="mt-1 text-[13.5px] leading-snug text-[#45403a]">{body}</p>
-          {mode.kind === "line" && (
-            <div className="mt-2 flex flex-wrap gap-1">
-              {c.line.map((f, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-current={i === mode.step ? "step" : undefined}
-                  onClick={() => c.showLine(i)}
-                  className={`rounded px-1.5 py-0.5 text-xs font-semibold ${i === mode.step ? "bg-[#35322e] text-white" : "bg-black/8 hover:bg-black/15"}`}
-                >
-                  {f.move!.san}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+        )}
+      </CoachBubble>
 
       <div className="mt-2.5 flex gap-2 *:flex-1">
         {c.error ? (

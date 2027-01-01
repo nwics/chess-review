@@ -103,7 +103,8 @@ class UciWorker {
 /** Stockfish in Web Workers. Workers start on demand and stop when idle. */
 export function createStockfishEngine(
   main: SearchLimits = { depth: 16, movetime: 2000 },
-  threat: SearchLimits = { depth: 10, movetime: 300 },
+  /** Pass null to skip looking for threats. */
+  threat: SearchLimits | null = { depth: 10, movetime: 300 },
 ): AnalysisEngine {
   const cores = typeof navigator === "undefined" ? 2 : navigator.hardwareConcurrency || 2;
   const size = Math.min(4, Math.max(1, Math.floor(cores / 2)));
@@ -155,7 +156,7 @@ export function createStockfishEngine(
       try {
         signal?.throwIfAborted();
         const lines = await worker.search(fen, 2, main, signal);
-        const passed = passTurn(fen);
+        const passed = threat && passTurn(fen);
         const threats = passed ? await worker.search(passed, 1, threat, signal) : [];
         broken = false;
         return { lines, threat: threats[0]?.pv[0] };

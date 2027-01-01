@@ -47,6 +47,10 @@ export function playUci(frame: Frame, uci: string): Frame | null {
   }
 }
 
+export function sanToUci(fen: string, san: string): string {
+  return new Chess(fen).move(san).lan;
+}
+
 export function playLine(from: Frame, line: string[]): Frame[] {
   const frames: Frame[] = [];
   let current = from;

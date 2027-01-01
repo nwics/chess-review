@@ -8,6 +8,8 @@ export function useMoveSound(enabled: boolean) {
   return useCallback(
     (move?: FrameMove) => {
       if (!enabled || !move || typeof AudioContext === "undefined") return;
+      // Browsers block sound until the first click or key press.
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       const ctx = (context.current ??= new AudioContext());
       void ctx.resume();
       const knock = (delay: number, frequency: number, volume: number) => {

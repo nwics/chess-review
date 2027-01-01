@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Game Review",
-  description: "Replay a chess game move by move with engine evaluation and coaching.",
+  title: { default: "Game Review | BestWay", template: "%s | BestWay" },
+  description: "Review your chess games with Stockfish and practice openings, tactics and endgames.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
